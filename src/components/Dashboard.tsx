@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   ShoppingCart, PackageCheck, Truck, Clock, Play, RefreshCw, Search,
-  TrendingUp, PieChart as PieChartIcon, BarChart3, FileBarChart,
+  TrendingUp, PieChart as PieChartIcon, BarChart3, FileBarChart, Upload,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -83,6 +83,35 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [automationLoading, setAutomationLoading] = useState(false);
   const [automationResult, setAutomationResult] = useState<string>('');
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+      toast.error('Envie um arquivo Excel (.xlsx ou .xls)');
+      return;
+    }
+    setImporting(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/import', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.success) {
+        toast.success(`${data.message} ${data.importados} pedidos | ${data.emb} EMB | ${data.mpg} MPG | ${data.fornecedores} fornecedores`);
+        fetchOrders();
+      } else {
+        toast.error(data.error || 'Erro na importação');
+      }
+    } catch {
+      toast.error('Erro ao importar planilha');
+    } finally {
+      setImporting(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   // Filters
   const [periodo, setPeriodo] = useState('90d');
@@ -312,8 +341,29 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
         </CardContent>
       </Card>
 
-      {/* Automation Button */}
+      {/* Action Buttons */}
       <div className="flex flex-wrap items-center gap-3">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".xlsx,.xls"
+          onChange={handleImport}
+          className="hidden"
+        />
+        <Button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={importing}
+          className="gap-2 text-white font-semibold shadow-md hover:shadow-lg transition-all"
+          style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}
+        >
+          {importing ? (
+            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          ) : (
+            <Upload className="w-4 h-4" />
+          )}
+          {importing ? 'Importando...' : 'Importar Planilha'}
+        </Button>
+
         <Button
           onClick={handleAutomation}
           disabled={automationLoading}
