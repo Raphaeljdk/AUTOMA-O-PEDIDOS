@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titulo }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 40px; color: #333; }
+        .header { border-bottom: 3px solid #667eea; padding-bottom: 20px; margin-bottom: 30px; }
+        .header h1 { color: #667eea; margin: 0 0 5px 0; }
+        .header .subtitle { color: #666; font-size: 14px; }
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+        .metric-card { background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; }
+        .metric-value { font-size: 24px; font-weight: bold; color: #667eea; }
+        .metric-label { font-size: 12px; color: #666; margin-top: 5px; }
+        .chart-container { margin: 30px 0; text-align: center; page-break-inside: avoid; }
+        .chart-container img { max-width: 100%; height: auto; }
+        .table-container { margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th { background: #667eea; color: white; padding: 8px; text-align: left; }
+        td { padding: 6px 8px; border-bottom: 1px solid #dee2e6; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6; text-align: center; font-size: 11px; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ titulo }}</h1>
+        <div class="subtitle">{{ empresa }} - Gerado em {{ data_geracao }}</div>
+    </div>
+
+    <div class="metrics">
+        <div class="metric-card">
+            <div class="metric-value">{{ total_pedidos }}</div>
+            <div class="metric-label">Total de Pedidos</div>
+        </div>
+        <div class="metric-card" style="border-left-color: #4ec9b0;">
+            <div class="metric-value" style="color: #4ec9b0;">{{ total_emb }}</div>
+            <div class="metric-label">Pedidos EMB</div>
+        </div>
+        <div class="metric-card" style="border-left-color: #48bb78;">
+            <div class="metric-value" style="color: #48bb78;">{{ total_mpg }}</div>
+            <div class="metric-label">Pedidos MPG</div>
+        </div>
+        <div class="metric-card" style="border-left-color: #f6ad55;">
+            <div class="metric-value" style="color: #f6ad55;">{{ total_fornecedores }}</div>
+            <div class="metric-label">Fornecedores</div>
+        </div>
+    </div>
+
+    {% for grafico in graficos %}
+    <div class="chart-container">
+        <h3>{{ grafico.nome }}</h3>
+        <img src="data:image/png;base64,{{ grafico.imagem }}" alt="{{ grafico.nome }}">
+    </div>
+    {% endfor %}
+
+    <div class="table-container">
+        <h3>Lista de Pedidos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>N Pedido</th>
+                    <th>Fornecedor</th>
+                    <th>Item</th>
+                    <th>Descricao</th>
+                    <th>Dt Entrega</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in pedidos %}
+                <tr>
+                    <td>{{ pedido.get('N do Pedido', '-') }}</td>
+                    <td>{{ pedido.get('Fornecedor', '-') }}</td>
+                    <td>{{ pedido.get('Item', '-') }}</td>
+                    <td>{{ pedido.get('Dscription', '-') }}</td>
+                    <td>{{ pedido.get('Dt Entrega', '-') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if pedidos|length > 50 %}
+        <p style="text-align:center;color:#888;margin-top:10px;">* Mostrando 50 de {{ total_pedidos }} pedidos</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p>Relatório gerado automaticamente pelo Sistema de Automação de Pedidos.</p>
+        <p>Polyexcel Comércio de Plásticos Ltda - {{ data_geracao }}</p>
+    </div>
+</body>
+</html>

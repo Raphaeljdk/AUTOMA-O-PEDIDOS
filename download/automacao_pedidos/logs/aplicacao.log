@@ -1,0 +1,240 @@
+2026-07-31 13:33:37,050 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:33:37,709 - __main__ - INFO - ============================================================
+2026-07-31 13:33:37,709 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:33:37,709 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:33:37,709 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:33:37,709 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:33:37,709 - __main__ - INFO - ============================================================
+2026-07-31 13:34:10,838 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:34:11,519 - __main__ - INFO - ============================================================
+2026-07-31 13:34:11,519 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:34:11,519 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:34:11,520 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:34:11,520 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:34:11,520 - __main__ - INFO - ============================================================
+2026-07-31 13:34:11,520 - __main__ - ERROR - Erro ao iniciar: The Werkzeug web server is not designed to run in production. Pass allow_unsafe_werkzeug=True to the run() method to disable this error.
+2026-07-31 13:34:32,350 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:34:33,050 - __main__ - INFO - ============================================================
+2026-07-31 13:34:33,050 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:34:33,050 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:34:33,050 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:34:33,050 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:34:33,050 - __main__ - INFO - ============================================================
+2026-07-31 13:34:33,050 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:34:33,068 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8050
+ * Running on http://21.0.3.201:8050
+2026-07-31 13:34:33,068 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-31 13:34:34,607 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:34:34] "GET /auth/login HTTP/1.1" 200 -
+2026-07-31 13:34:34,614 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:34:34] "[32mGET / HTTP/1.1[0m" 302 -
+2026-07-31 13:34:34,621 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:34:34] "[32mGET /health HTTP/1.1[0m" 302 -
+2026-07-31 13:34:34,627 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:34:34] "GET /auth/login HTTP/1.1" 200 -
+2026-07-31 13:35:04,528 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:35:05,206 - __main__ - INFO - ============================================================
+2026-07-31 13:35:05,206 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:35:05,206 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:35:05,206 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:35:05,206 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:35:05,206 - __main__ - INFO - ============================================================
+2026-07-31 13:35:05,206 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:35:05,714 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:05] "GET /auth/login HTTP/1.1" 200 -
+2026-07-31 13:35:05,969 - components.auth - WARNING - Tentativa de login falhou: admin - IP: 127.0.0.1
+2026-07-31 13:35:05,970 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:05] "POST /auth/login HTTP/1.1" 200 -
+2026-07-31 13:35:05,982 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:05] "[32mGET / HTTP/1.1[0m" 302 -
+2026-07-31 13:35:05,990 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:05] "[32mGET /health HTTP/1.1[0m" 302 -
+2026-07-31 13:35:05,998 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:05] "[32mGET /api/notifications HTTP/1.1[0m" 302 -
+2026-07-31 13:35:06,030 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:06] "[32mPOST /api/executar-automacao HTTP/1.1[0m" 302 -
+2026-07-31 13:35:57,377 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:35:58,136 - __main__ - INFO - ============================================================
+2026-07-31 13:35:58,136 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:35:58,136 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:35:58,136 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:35:58,136 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:35:58,137 - __main__ - INFO - ============================================================
+2026-07-31 13:35:58,137 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:35:58,153 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8050
+ * Running on http://21.0.3.201:8050
+2026-07-31 13:35:58,153 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-31 13:35:59,445 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:59] "GET /auth/login HTTP/1.1" 200 -
+2026-07-31 13:35:59,701 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:35:59,702 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:59] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:35:59,718 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:59] "GET / HTTP/1.1" 200 -
+2026-07-31 13:35:59,725 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:35:59] "GET /health HTTP/1.1" 200 -
+2026-07-31 13:35:59,734 - components.notifications - INFO - Notificação [info]: Processo Iniciado
+2026-07-31 13:35:59 - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:35:59,734 - scripts.utils - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:35:59 - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:35:59,734 - scripts.utils - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:35:59 - INFO - Total de registros no arquivo: 100
+2026-07-31 13:35:59,978 - scripts.utils - INFO - Total de registros no arquivo: 100
+2026-07-31 13:35:59 - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133559.xlsx
+2026-07-31 13:35:59,999 - scripts.utils - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133559.xlsx
+2026-07-31 13:36:00 - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:36:00,000 - scripts.utils - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:36:00,000 - components.notifications - INFO - Notificação [success]: Processo Concluído
+2026-07-31 13:36:00,000 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:00] "POST /api/executar-automacao HTTP/1.1" 200 -
+2026-07-31 13:36:15,462 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:36:16,239 - __main__ - INFO - ============================================================
+2026-07-31 13:36:16,239 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:36:16,239 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:36:16,239 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:36:16,239 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:36:16,239 - __main__ - INFO - ============================================================
+2026-07-31 13:36:16,239 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:36:17,761 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:36:17,762 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:17] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:36:17,764 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:17] "GET / HTTP/1.1" 200 -
+2026-07-31 13:36:17,775 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:17] "GET / HTTP/1.1" 200 -
+2026-07-31 13:36:17,783 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:17] "GET /logs HTTP/1.1" 200 -
+2026-07-31 13:36:17,791 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:17] "GET /reports HTTP/1.1" 200 -
+2026-07-31 13:36:31,427 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:36:32,183 - __main__ - INFO - ============================================================
+2026-07-31 13:36:32,183 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:36:32,183 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:36:32,183 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:36:32,183 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:36:32,183 - __main__ - INFO - ============================================================
+2026-07-31 13:36:32,183 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:36:33,722 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:36:33,723 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:33] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:36:33,725 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:33] "GET / HTTP/1.1" 200 -
+2026-07-31 13:36:33,736 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:33] "GET / HTTP/1.1" 200 -
+2026-07-31 13:36:46,284 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:36:47,061 - __main__ - INFO - ============================================================
+2026-07-31 13:36:47,061 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:36:47,061 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:36:47,061 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:36:47,061 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:36:47,061 - __main__ - INFO - ============================================================
+2026-07-31 13:36:47,061 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:36:48,574 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:36:48,575 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:48] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:36:48,577 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:48] "GET / HTTP/1.1" 200 -
+2026-07-31 13:36:48,587 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:36:48] "GET / HTTP/1.1" 200 -
+2026-07-31 13:37:11,150 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:37:11,856 - __main__ - INFO - ============================================================
+2026-07-31 13:37:11,856 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:37:11,856 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:37:11,856 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:37:11,856 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:37:11,856 - __main__ - INFO - ============================================================
+2026-07-31 13:37:11,856 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:37:13,626 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:37:13,626 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:13] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:37:13,629 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:13] "GET / HTTP/1.1" 200 -
+2026-07-31 13:37:13,639 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:13] "GET / HTTP/1.1" 200 -
+2026-07-31 13:37:32,031 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:37:32,732 - __main__ - INFO - ============================================================
+2026-07-31 13:37:32,732 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:37:32,732 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:37:32,732 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:37:32,732 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:37:32,732 - __main__ - INFO - ============================================================
+2026-07-31 13:37:32,732 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:37:34,514 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:37:34,514 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:34] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:37:34,517 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:34] "GET / HTTP/1.1" 200 -
+2026-07-31 13:37:34,526 - components.notifications - INFO - Notificação [info]: Processo Iniciado
+2026-07-31 13:37:34 - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:37:34,526 - scripts.utils - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:37:34 - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:37:34,526 - scripts.utils - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:37:34 - INFO - Total de registros no arquivo: 100
+2026-07-31 13:37:34,544 - scripts.utils - INFO - Total de registros no arquivo: 100
+2026-07-31 13:37:34 - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133734.xlsx
+2026-07-31 13:37:34,553 - scripts.utils - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133734.xlsx
+2026-07-31 13:37:34 - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:37:34,554 - scripts.utils - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:37:34,554 - components.notifications - INFO - Notificação [success]: Processo Concluído
+2026-07-31 13:37:34,554 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:34] "POST /api/executar-automacao HTTP/1.1" 200 -
+2026-07-31 13:37:49,027 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:37:49,800 - __main__ - INFO - ============================================================
+2026-07-31 13:37:49,800 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:37:49,800 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:37:49,801 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:37:49,801 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:37:49,801 - __main__ - INFO - ============================================================
+2026-07-31 13:37:49,801 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:37:51,283 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:37:51,284 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:51] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:37:51,286 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:51] "GET / HTTP/1.1" 200 -
+2026-07-31 13:37:51,299 - components.notifications - INFO - Notificação [info]: Processo Iniciado
+2026-07-31 13:37:51 - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:37:51,299 - scripts.utils - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:37:51 - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:37:51,299 - scripts.utils - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:37:51 - INFO - Total de registros no arquivo: 100
+2026-07-31 13:37:51,318 - scripts.utils - INFO - Total de registros no arquivo: 100
+2026-07-31 13:37:51 - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133751.xlsx
+2026-07-31 13:37:51,326 - scripts.utils - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133751.xlsx
+2026-07-31 13:37:51 - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:37:51,327 - scripts.utils - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:37:51,327 - components.notifications - INFO - Notificação [success]: Processo Concluído
+2026-07-31 13:37:51,327 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:37:51] "POST /api/executar-automacao HTTP/1.1" 200 -
+2026-07-31 13:38:05,554 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:38:06,241 - __main__ - INFO - ============================================================
+2026-07-31 13:38:06,241 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:38:06,241 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:38:06,241 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:38:06,241 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:38:06,241 - __main__ - INFO - ============================================================
+2026-07-31 13:38:06,241 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:38:09,054 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:38:09,054 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:38:09] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:38:09,057 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:38:09] "GET / HTTP/1.1" 200 -
+2026-07-31 13:38:09,067 - components.notifications - INFO - Notificação [info]: Processo Iniciado
+2026-07-31 13:38:09 - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:38:09,067 - scripts.utils - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:38:09 - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:38:09,067 - scripts.utils - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:38:09 - INFO - Total de registros no arquivo: 100
+2026-07-31 13:38:09,084 - scripts.utils - INFO - Total de registros no arquivo: 100
+2026-07-31 13:38:09 - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133809.xlsx
+2026-07-31 13:38:09,092 - scripts.utils - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133809.xlsx
+2026-07-31 13:38:09 - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:38:09,093 - scripts.utils - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:38:09,093 - components.notifications - INFO - Notificação [success]: Processo Concluído
+2026-07-31 13:38:09,093 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:38:09] "POST /api/executar-automacao HTTP/1.1" 200 -
+2026-07-31 13:38:27 - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:38:27 - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:38:28 - INFO - Total de registros no arquivo: 100
+2026-07-31 13:38:28 - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133828.xlsx
+2026-07-31 13:38:28 - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:39:10,845 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-07-31 13:39:11,533 - __main__ - INFO - ============================================================
+2026-07-31 13:39:11,533 - __main__ - INFO - Sistema de Automação de Pedidos - Iniciando
+2026-07-31 13:39:11,533 - __main__ - INFO - Diretório: /home/z/my-project/download/automacao_pedidos
+2026-07-31 13:39:11,533 - __main__ - INFO - Acesse: http://localhost:8050
+2026-07-31 13:39:11,533 - __main__ - INFO - Login: admin / Admin@123
+2026-07-31 13:39:11,533 - __main__ - INFO - ============================================================
+2026-07-31 13:39:11,533 - werkzeug - WARNING - Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+2026-07-31 13:39:11,548 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8050
+ * Running on http://21.0.3.201:8050
+2026-07-31 13:39:11,548 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-31 13:39:14,086 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "GET /auth/login HTTP/1.1" 200 -
+2026-07-31 13:39:14,094 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "[32mGET / HTTP/1.1[0m" 302 -
+2026-07-31 13:39:14,357 - components.auth - INFO - Login realizado: admin (admin) - IP: 127.0.0.1
+2026-07-31 13:39:14,358 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-07-31 13:39:14,365 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "GET / HTTP/1.1" 200 -
+2026-07-31 13:39:14,375 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "GET / HTTP/1.1" 200 -
+2026-07-31 13:39:14,383 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "GET /logs HTTP/1.1" 200 -
+2026-07-31 13:39:14,391 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "GET /reports HTTP/1.1" 200 -
+2026-07-31 13:39:14,398 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "GET /health HTTP/1.1" 200 -
+2026-07-31 13:39:14,407 - components.notifications - INFO - Notificação [info]: Processo Iniciado
+2026-07-31 13:39:14 - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:39:14,407 - scripts.utils - INFO - Iniciando processamento de pedidos...
+2026-07-31 13:39:14 - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:39:14,407 - scripts.utils - INFO - Arquivo encontrado: PEDIDOS DE COMPRAS GERAL_backup.xlsx
+2026-07-31 13:39:14 - INFO - Total de registros no arquivo: 100
+2026-07-31 13:39:14,639 - scripts.utils - INFO - Total de registros no arquivo: 100
+2026-07-31 13:39:14 - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133914.xlsx
+2026-07-31 13:39:14,657 - scripts.utils - INFO - Arquivo filtrado salvo: /home/z/my-project/download/automacao_pedidos/dados/arquivos excel filtrado/pedidos_filtrados_20260731_133914.xlsx
+2026-07-31 13:39:14 - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:39:14,658 - scripts.utils - INFO - Processamento concluído com sucesso! 2 pedidos encontrados. 98 ignorados.
+2026-07-31 13:39:14,658 - components.notifications - INFO - Notificação [success]: Processo Concluído
+2026-07-31 13:39:14,658 - werkzeug - INFO - 127.0.0.1 - - [31/Jul/2026 13:39:14] "POST /api/executar-automacao HTTP/1.1" 200 -

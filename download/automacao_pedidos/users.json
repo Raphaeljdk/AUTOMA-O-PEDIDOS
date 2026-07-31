@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "id": 1,
+    "username": "admin",
+    "password": "$2b$12$mhDhQF5.9qNqDZxb/IGX1.7Jr/5NMFQ6M4NIpICtrxt0HyhnkQk3q",
+    "role": "admin",
+    "nome": "Administrador",
+    "email": "admin@polyexcel.com.br",
+    "ativo": true,
+    "ultimo_acesso": "31/07/2026 13:39"
+  },
+  "victor.paixao": {
+    "id": 2,
+    "username": "victor.paixao",
+    "password": "$2b$12$POq6fKJf7w6nKsZQ5kqJTe0NT7qalNEtmUYC0euUGc2YnaLM8p7.6",
+    "role": "gerente",
+    "nome": "Victor Paixão",
+    "email": "victor.paixao@polyexcel.com.br",
+    "ativo": true,
+    "ultimo_acesso": null
+  }
+}

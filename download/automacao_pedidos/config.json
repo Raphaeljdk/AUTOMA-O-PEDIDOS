@@ -1,0 +1,30 @@
+{
+    "CAMINHO_BASE": "/home/z/my-project/download/automacao_pedidos/dados",
+    "NOME_ARQUIVO": "PEDIDOS DE COMPRAS GERAL",
+    "EXTENSOES": [".xlsx", ".xls"],
+    "PASTA_SAIDA": "arquivos excel filtrado",
+    "COLUNAS": {
+        "pedido": "N do Pedido",
+        "fornecedor": "Fornecedor",
+        "item": "Item",
+        "descricao": "Dscription",
+        "data_entrega": "Dt Entrega"
+    },
+    "ITENS_FILTRO": ["EMB", "MPG"],
+    "DESTINATARIOS": [
+        "pablo.granado@polyexcel.com.br",
+        "flavia.sampaio@polyexcel.com.br",
+        "ricardo.chagas@polyexcel.com.br"
+    ],
+    "EMAIL_REMETENTE": "victor.paixao@polyexcel.com.br",
+    "FORMATO_DATA": "%d/%m/%Y",
+    "DIA_EXECUCAO": 4,
+    "SECRET_KEY": "chave-secreta-autenticacao-pedidos-2026",
+    "SOCKETIO_PORT": 5001,
+    "HOST": "0.0.0.0",
+    "PORT": 8050,
+    "DEBUG": true,
+    "TIMEZONE": "America/Sao_Paulo",
+    "MAX_HISTORICO": 100,
+    "TEMPO_EXPIRACAO_SESSAO": 480
+}
