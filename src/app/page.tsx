@@ -8,6 +8,7 @@ import Navbar, { type TabType } from '@/components/Navbar';
 import Dashboard from '@/components/Dashboard';
 import LogsTab from '@/components/LogsTab';
 import ReportsTab from '@/components/ReportsTab';
+import EmailTab from '@/components/EmailTab';
 
 interface User {
   id: string;
@@ -64,6 +65,7 @@ export default function Home() {
               transition={{ duration: 0.2 }}
             >
               {activeTab === 'dashboard' && <Dashboard />}
+              {activeTab === 'email' && <EmailTab />}
               {activeTab === 'logs' && <LogsTab />}
               {activeTab === 'relatorios' && <ReportsTab />}
             </motion.div>

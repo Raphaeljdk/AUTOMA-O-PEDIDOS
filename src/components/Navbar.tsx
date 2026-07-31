@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Package, LogOut, User, ChevronDown, LayoutDashboard, FileText, ScrollText } from 'lucide-react';
+import { Package, LogOut, User, ChevronDown, LayoutDashboard, FileText, ScrollText, Mail } from 'lucide-react';
 
-export type TabType = 'dashboard' | 'logs' | 'relatorios';
+export type TabType = 'dashboard' | 'email' | 'logs' | 'relatorios';
 
 interface NavbarProps {
   user: { id: string; username: string; nome: string; role: string; email: string };
@@ -14,6 +14,7 @@ interface NavbarProps {
 
 const tabs: { key: TabType; label: string; icon: React.ReactNode }[] = [
   { key: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+  { key: 'email', label: 'Email', icon: <Mail className="w-4 h-4" /> },
   { key: 'logs', label: 'Logs', icon: <ScrollText className="w-4 h-4" /> },
   { key: 'relatorios', label: 'Relatórios', icon: <FileText className="w-4 h-4" /> },
 ];

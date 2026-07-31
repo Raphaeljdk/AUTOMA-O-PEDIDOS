@@ -36,8 +36,7 @@ local-*
 
 # project specific
 db/
-download/
-upload/
+/upload/
 tool-results/
 tests/
 examples/

@@ -6,9 +6,9 @@ import * as XLSX from 'xlsx'
 export async function POST(req: NextRequest) {
   try {
     const user = getUserFromRequest(req)
-    if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
+    if (!user) return NextResponse.json({ error: 'Nao autenticado' }, { status: 401 })
     if (user.role !== 'admin' && user.role !== 'gerente') {
-      return NextResponse.json({ error: 'Sem permissão' }, { status: 403 })
+      return NextResponse.json({ error: 'Sem permissao' }, { status: 403 })
     }
 
     const formData = await req.formData()
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
-    const workbook = XLSX.read(buffer, { type: 'buffer' })
+    const workbook = XLSX.read(buffer, { type: 'buffer', cellDates: true })
     const sheetName = workbook.SheetNames[0]
     const sheet = workbook.Sheets[sheetName]
     const rows = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, { defval: null })
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Planilha vazia' }, { status: 400 })
     }
 
-    // Mapear colunas - suporta variações de nome
+    // Mapear colunas - suporta varias nomenclaturas
     const getCol = (row: Record<string, any>, keys: string[]) => {
       for (const k of keys) {
         const found = Object.keys(row).find(rk => rk.toLowerCase().trim().includes(k.toLowerCase()))
@@ -47,97 +47,104 @@ export async function POST(req: NextRequest) {
       return null
     }
 
-    const parseDate = (val: string | null): Date | null => {
+    const parseDate = (val: string | null | Date): Date | null => {
       if (!val) return null
+      // Se ja veio como Date do xlsx (cellDates: true)
+      if (val instanceof Date && !isNaN(val.getTime())) return val
+      const str = String(val).trim()
+      if (!str) return null
       // formato DD/MM/YYYY
-      const parts = String(val).split('/')
+      const parts = str.split('/')
       if (parts.length === 3) {
         const d = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]))
         return isNaN(d.getTime()) ? null : d
       }
       // formato ISO ou timestamp Excel
-      const d = new Date(val)
+      const d = new Date(str)
       return isNaN(d.getTime()) ? null : d
     }
 
-    const orders: any[] = []
     let imported = 0
+    let updated = 0
     let ignored = 0
 
     for (const row of rows) {
-      const pedido = getCol(row, ['pedido', 'n do pedido', 'nº do pedido', 'nº'])
+      const pedido = getCol(row, ['pedido', 'n do pedido', 'n\u00ba do pedido', 'n\u00ba', 'n\u00ba pedido'])
       if (!pedido) { ignored++; continue }
 
       const fornecedor = getCol(row, ['fornecedor']) || 'N/A'
-      const item = getCol(row, ['item']) || 'EMB'
-      const descricao = getCol(row, ['dscription', 'descrição', 'description', 'desc']) || ''
-      const dataEntrega = parseDate(getCol(row, ['dt entrega', 'data entrega', 'entrega', 'data']))
-      const quantidade = getNum(row, ['quantidade', 'qtd'])
-      const unidade = getCol(row, ['unidade', 'un']) || 'UN'
-      const valorUnit = getNum(row, ['valor unit', 'valor', 'valor unit.', 'preço', 'preco'])
+      const itemRaw = getCol(row, ['item']) || 'EMB'
+      const item = itemRaw.toUpperCase() === 'MPG' ? 'MPG' : 'EMB'
+      const descricao = getCol(row, ['dscription', 'descricao', 'description', 'desc']) || ''
+      const dataEntrega = parseDate(getCol(row, ['dt entrega', 'data entrega', 'entrega', 'data', 'dt. entrega', 'prevista'])
+        ?? (row['Dt. Entrega'] ?? row['Data Entrega'] ?? row['Entrega'] ?? null))
+      const quantidade = getNum(row, ['quantidade', 'qtd', 'qty'])
+      const unidade = getCol(row, ['unidade', 'un', 'und']) || 'UN'
+      const valorUnit = getNum(row, ['valor unit', 'valor', 'valor unit.', 'preco', 'preco unit', 'valor unitario'])
       const moeda = getCol(row, ['moeda']) || 'BRL'
+      const statusRaw = getCol(row, ['status']) || 'Pendente'
+      const status = ['Entregue', 'ENTREGUE', 'entregue'].includes(statusRaw) ? 'Entregue'
+        : ['CANCELADO', 'Cancelado', 'cancelado'].includes(statusRaw) ? 'Cancelado'
+        : 'Pendente'
 
-      // Verificar se status existe na planilha
-      const status = getCol(row, ['status']) || 'Pendente'
+      // Tentar encontrar pedido existente
+      const existing = await db.order.findFirst({ where: { pedido } })
 
-      orders.push({
-        pedido,
-        fornecedor,
-        item: item.toUpperCase() === 'MPG' ? 'MPG' : 'EMB',
-        descricao,
-        dataEntrega,
-        quantidade,
-        unidade,
-        valorUnit,
-        moeda,
-        status: ['Entregue', 'Entregue', 'entregue', 'CANCELADO', 'Cancelado'].includes(status) ? 'Entregue' : 'Pendente'
-      })
-      imported++
+      if (existing) {
+        // Atualizar pedido existente
+        await db.order.update({
+          where: { id: existing.id },
+          data: { fornecedor, item, descricao, dataEntrega, quantidade, unidade, valorUnit, moeda, status },
+        })
+        updated++
+      } else {
+        // Criar novo pedido
+        await db.order.create({
+          data: { pedido, fornecedor, item, descricao, dataEntrega, quantidade, unidade, valorUnit, moeda, status },
+        })
+        imported++
+      }
     }
 
-    // Limpar pedidos antigos e importar novos
-    await db.order.deleteMany({})
-
-    // Inserir em lotes de 100
-    for (let i = 0; i < orders.length; i += 100) {
-      await db.order.createMany({ data: orders.slice(i, i + 100) })
-    }
+    const total = imported + updated
 
     // Registrar log
     await db.appLog.create({
       data: {
         timestamp: new Date(),
         level: 'INFO',
-        message: `Planilha importada por ${user.nome}: ${imported} pedidos importados, ${ignored} ignorados. Arquivo: ${file.name}`
-      }
+        message: `Planilha importada por ${user.nome}: ${imported} novos, ${updated} atualizados, ${ignored} ignorados. Arquivo: ${file.name}`,
+      },
     })
 
-    // Registrar na histórico de execução
+    // Registrar na historico de execucao
     await db.executionHistory.create({
       data: {
         dataExecucao: new Date(),
-        totalPedidos: imported,
+        totalPedidos: total,
         ignorados: ignored,
         arquivoGerado: file.name,
-        status: 'sucesso'
-      }
+        status: 'sucesso',
+      },
     })
 
-    // Estatísticas
-    const emb = orders.filter(o => o.item === 'EMB').length
-    const mpg = orders.filter(o => o.item === 'MPG').length
-    const fornecedores = new Set(orders.map(o => o.fornecedor)).size
+    // Estatisticas
+    const allOrders = await db.order.findMany()
+    const emb = allOrders.filter(o => o.item === 'EMB').length
+    const mpg = allOrders.filter(o => o.item === 'MPG').length
+    const fornecedores = new Set(allOrders.map(o => o.fornecedor)).size
 
     return NextResponse.json({
       success: true,
-      message: `Importação concluída!`,
+      message: `Importacao concluida!`,
       importados: imported,
+      atualizados: updated,
       ignorados: ignored,
       emb,
       mpg,
-      fornecedores
+      fornecedores,
     })
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 })
+    return NextResponse.json({ error: e.message || 'Erro na importacao' }, { status: 500 })
   }
 }
