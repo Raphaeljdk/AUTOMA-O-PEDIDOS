@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules
+.next
+.env
+.env.local
+*.md
+download/
+upload/
+tool-results/
+tests/
+examples/
+db/
+seed-run.ts
+*.log
+*.xlsx
+*.zip
