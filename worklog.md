@@ -28,3 +28,26 @@ Stage Summary:
 - Iniciar: bash iniciar.sh ou python3 app.py
 - Porta: 8050
 - Todos os 9 testes de integração passaram
+
+---
+Task ID: 1
+Agent: Super Z (main)
+Task: Deploy Polyexcel Automação de Pedidos online (Vercel + Neon PostgreSQL)
+
+Work Log:
+- Prepared project for production: updated .gitignore, added postinstall script for prisma generate
+- Migrated Prisma schema from SQLite to PostgreSQL (Neon)
+- Created Dockerfile for Railway (backup option)
+- Pushed code to GitHub: https://github.com/Raphaeljdk/AUTOMA-O-PEDIDOS
+- Created Vercel project via API (prj_b6BIoeEcB2PjsX7IAjlWDW5k8K1x)
+- Configured environment variables: DATABASE_URL, DIRECT_DATABASE_URL, SETUP_KEY
+- Deployed to Vercel (native Next.js, not Docker)
+- Created database tables via `prisma db push` to Neon
+- Populated database via /api/setup endpoint (455 orders, 2 users, 10 logs)
+- Verified all APIs working: login, orders (357 total, 209 EMB, 148 MPG, 174 pendentes)
+
+Stage Summary:
+- App ONLINE at https://polyexcel-pedidos.vercel.app
+- Login: admin / Admin@123
+- Database: Neon PostgreSQL (free tier, sa-east-1)
+- All features operational: dashboard, charts, orders table, automation, logs, reports
