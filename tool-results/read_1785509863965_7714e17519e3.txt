@@ -1,0 +1,672 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useState, useEffect, useCallback } from 'react';
+     4→     4→import { motion } from 'framer-motion';
+     5→     5→import {
+     6→     6→  ShoppingCart, PackageCheck, Truck, Clock, Play, RefreshCw, Search,
+     7→     7→  TrendingUp, PieChart as PieChartIcon, BarChart3, FileBarChart,
+     8→     8→} from 'lucide-react';
+     9→     9→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+    10→    10→import { Button } from '@/components/ui/button';
+    11→    11→import { Input } from '@/components/ui/input';
+    12→    12→import { Badge } from '@/components/ui/badge';
+    13→    13→import { Skeleton } from '@/components/ui/skeleton';
+    14→    14→import {
+    15→    15→  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+    16→    16→} from '@/components/ui/select';
+    17→    17→import {
+    18→    18→  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+    19→    19→} from '@/components/ui/table';
+    20→    20→import {
+    21→    21→  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+    22→    22→  PieChart, Pie, Cell,
+    23→    23→} from 'recharts';
+    24→    24→import { toast } from 'sonner';
+    25→    25→
+    26→    26→interface Order {
+    27→    27→  id: string;
+    28→    28→  pedido: string;
+    29→    29→  fornecedor: string;
+    30→    30→  item: string;
+    31→    31→  descricao: string;
+    32→    32→  dataEntrega: string | null;
+    33→    33→  quantidade: number;
+    34→    34→  unidade: string;
+    35→    35→  valorUnit: number;
+    36→    36→  moeda: string;
+    37→    37→  status: string;
+    38→    38→}
+    39→    39→
+    40→    40→interface Metrics {
+    41→    41→  total: number;
+    42→    42→  emb: number;
+    43→    43→  mpg: number;
+    44→    44→  pendentes: number;
+    45→    45→}
+    46→    46→
+    47→    47→interface HistoryItem {
+    48→    48→  id: string;
+    49→    49→  dataExecucao: string;
+    50→    50→  totalPedidos: number;
+    51→    51→  ignorados: number;
+    52→    52→  arquivoGerado: string | null;
+    53→    53→  status: string;
+    54→    54→}
+    55→    55→
+    56→    56→interface DashboardProps {
+    57→    57→  onAutomationRun?: () => void;
+    58→    58→}
+    59→    59→
+    60→    60→const COLORS = {
+    61→    61→  violet: '#667eea',
+    62→    62→  teal: '#4ec9b0',
+    63→    63→  green: '#48bb78',
+    64→    64→  orange: '#f6ad55',
+    65→    65→  purple: '#764ba2',
+    66→    66→};
+    67→    67→
+    68→    68→const metricCards = [
+    69→    69→  { key: 'total', label: 'Total de Pedidos', icon: ShoppingCart, color: COLORS.violet, subtitle: 'no período' },
+    70→    70→  { key: 'emb', label: 'Pedidos EMB', icon: PackageCheck, color: COLORS.teal, subtitle: 'embalagens' },
+    71→    71→  { key: 'mpg', label: 'Pedidos MPG', icon: Truck, color: COLORS.green, subtitle: 'matéria-prima' },
+    72→    72→  { key: 'pendentes', label: 'Pendentes', icon: Clock, color: COLORS.orange, subtitle: 'aguardando' },
+    73→    73→];
+    74→    74→
+    75→    75→export default function Dashboard({ onAutomationRun }: DashboardProps) {
+    76→    76→  const [loading, setLoading] = useState(true);
+    77→    77→  const [orders, setOrders] = useState<Order[]>([]);
+    78→    78→  const [metrics, setMetrics] = useState<Metrics>({ total: 0, emb: 0, mpg: 0, pendentes: 0 });
+    79→    79→  const [evolucao, setEvolucao] = useState<{ semana: string; qtd: number }[]>([]);
+    80→    80→  const [distribuicao, setDistribuicao] = useState<{ tipo: string; qtd: number }[]>([]);
+    81→    81→  const [topFornecedores, setTopFornecedores] = useState<{ fornecedor: string; qtd: number }[]>([]);
+    82→    82→  const [fornecedores, setFornecedores] = useState<string[]>([]);
+    83→    83→  const [history, setHistory] = useState<HistoryItem[]>([]);
+    84→    84→  const [automationLoading, setAutomationLoading] = useState(false);
+    85→    85→  const [automationResult, setAutomationResult] = useState<string>('');
+    86→    86→
+    87→    87→  // Filters
+    88→    88→  const [periodo, setPeriodo] = useState('90d');
+    89→    89→  const [tipoItem, setTipoItem] = useState('all');
+    90→    90→  const [fornecedor, setFornecedor] = useState('all');
+    91→    91→  const [status, setStatus] = useState('all');
+    92→    92→  const [search, setSearch] = useState('');
+    93→    93→
+    94→    94→  const fetchOrders = useCallback(async () => {
+    95→    95→    setLoading(true);
+    96→    96→    try {
+    97→    97→      const params = new URLSearchParams({
+    98→    98→        periodo,
+    99→    99→        item: tipoItem,
+   100→   100→        fornecedor,
+   101→   101→        status,
+   102→   102→        search,
+   103→   103→      });
+   104→   104→      const res = await fetch(`/api/orders?${params}`);
+   105→   105→      const data = await res.json();
+   106→   106→      setOrders(data.orders || []);
+   107→   107→      setMetrics(data.metrics || { total: 0, emb: 0, mpg: 0, pendentes: 0 });
+   108→   108→      setEvolucao(data.evolucao || []);
+   109→   109→      setDistribuicao(data.distribuicao || []);
+   110→   110→      setTopFornecedores(data.topFornecedores || []);
+   111→   111→      setFornecedores(data.fornecedores || []);
+   112→   112→    } catch {
+   113→   113→      toast.error('Erro ao carregar dados dos pedidos');
+   114→   114→    } finally {
+   115→   115→      setLoading(false);
+   116→   116→    }
+   117→   117→  }, [periodo, tipoItem, fornecedor, status, search]);
+   118→   118→
+   119→   119→  const fetchHistory = useCallback(async () => {
+   120→   120→    try {
+   121→   121→      const res = await fetch('/api/automation');
+   122→   122→      const data = await res.json();
+   123→   123→      setHistory(data.history || []);
+   124→   124→    } catch {
+   125→   125→      // silent
+   126→   126→    }
+   127→   127→  }, []);
+   128→   128→
+   129→   129→  useEffect(() => {
+   130→   130→    fetchOrders();
+   131→   131→  }, [fetchOrders]);
+   132→   132→
+   133→   133→  useEffect(() => {
+   134→   134→    fetchHistory();
+   135→   135→  }, [fetchHistory]);
+   136→   136→
+   137→   137→  const handleAutomation = async () => {
+   138→   138→    setAutomationLoading(true);
+   139→   139→    setAutomationResult('');
+   140→   140→    try {
+   141→   141→      const res = await fetch('/api/automation', { method: 'POST' });
+   142→   142→      const data = await res.json();
+   143→   143→      if (data.success) {
+   144→   144→        toast.success(data.mensagem || `Automação concluída! ${data.total} pedidos processados.`);
+   145→   145→        setAutomationResult(`${data.total} pedidos processados, ${data.ignorados} ignorados`);
+   146→   146→        fetchOrders();
+   147→   147→        fetchHistory();
+   148→   148→        onAutomationRun?.();
+   149→   149→      } else {
+   150→   150→        toast.error(data.mensagem || 'Erro na automação');
+   151→   151→      }
+   152→   152→    } catch {
+   153→   153→      toast.error('Erro ao executar automação');
+   154→   154→    } finally {
+   155→   155→      setAutomationLoading(false);
+   156→   156→    }
+   157→   157→  };
+   158→   158→
+   159→   159→  const getStatusBadge = (s: string) => {
+   160→   160→    switch (s?.toLowerCase()) {
+   161→   161→      case 'entregue':
+   162→   162→        return <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-100">Entregue</Badge>;
+   163→   163→      case 'pendente':
+   164→   164→        return <Badge className="bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">Pendente</Badge>;
+   165→   165→      default:
+   166→   166→        return <Badge className="bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-100">Sem Data</Badge>;
+   167→   167→    }
+   168→   168→  };
+   169→   169→
+   170→   170→  const getItemStyle = (item: string) => {
+   171→   171→    if (item?.toUpperCase() === 'EMB') return 'text-violet-600 font-semibold';
+   172→   172→    if (item?.toUpperCase() === 'MPG') return 'text-emerald-600 font-semibold';
+   173→   173→    return '';
+   174→   174→  };
+   175→   175→
+   176→   176→  const formatDate = (d: string | null) => {
+   177→   177→    if (!d) return '—';
+   178→   178→    try {
+   179→   179→      return new Date(d).toLocaleDateString('pt-BR');
+   180→   180→    } catch {
+   181→   181→      return d;
+   182→   182→    }
+   183→   183→  };
+   184→   184→
+   185→   185→  const displayedOrders = orders.slice(0, 100);
+   186→   186→
+   187→   187→  return (
+   188→   188→    <div className="space-y-6">
+   189→   189→      {/* Metric Cards */}
+   190→   190→      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+   191→   191→        {metricCards.map((mc, i) => (
+   192→   192→          <motion.div
+   193→   193→            key={mc.key}
+   194→   194→            initial={{ opacity: 0, y: 20 }}
+   195→   195→            animate={{ opacity: 1, y: 0 }}
+   196→   196→            transition={{ delay: i * 0.05 }}
+   197→   197→          >
+   198→   198→            <Card className="shadow-sm hover:shadow-md transition-shadow border-0 overflow-hidden">
+   199→   199→              <CardContent className="p-4">
+   200→   200→                <div className="flex items-start gap-3">
+   201→   201→                  <div
+   202→   202→                    className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+   203→   203→                    style={{ backgroundColor: `${mc.color}15` }}
+   204→   204→                  >
+   205→   205→                    <mc.icon className="w-5 h-5" style={{ color: mc.color }} />
+   206→   206→                  </div>
+   207→   207→                  <div className="min-w-0">
+   208→   208→                    <p className="text-xs text-gray-500 font-medium truncate">{mc.label}</p>
+   209→   209→                    {loading ? (
+   210→   210→                      <Skeleton className="h-7 w-16 mt-1" />
+   211→   211→                    ) : (
+   212→   212→                      <p className="text-2xl font-bold text-gray-900 tabular-nums">
+   213→   213→                        {metrics[mc.key as keyof Metrics].toLocaleString('pt-BR')}
+   214→   214→                      </p>
+   215→   215→                    )}
+   216→   216→                    <p className="text-[11px] text-gray-400 mt-0.5">{mc.subtitle}</p>
+   217→   217→                  </div>
+   218→   218→                </div>
+   219→   219→              </CardContent>
+   220→   220→              <div className="h-1" style={{ backgroundColor: mc.color }} />
+   221→   221→            </Card>
+   222→   222→          </motion.div>
+   223→   223→        ))}
+   224→   224→      </div>
+   225→   225→
+   226→   226→      {/* Filter Bar */}
+   227→   227→      <Card className="shadow-sm border-0">
+   228→   228→        <CardContent className="p-4">
+   229→   229→          <div className="flex flex-wrap gap-3 items-end">
+   230→   230→            <div className="w-full sm:w-auto">
+   231→   231→              <label className="text-xs font-medium text-gray-500 mb-1 block">Período</label>
+   232→   232→              <Select value={periodo} onValueChange={setPeriodo}>
+   233→   233→                <SelectTrigger className="w-full sm:w-[160px]" size="sm">
+   234→   234→                  <SelectValue />
+   235→   235→                </SelectTrigger>
+   236→   236→                <SelectContent>
+   237→   237→                  <SelectItem value="7d">Última Semana</SelectItem>
+   238→   238→                  <SelectItem value="30d">Último Mês</SelectItem>
+   239→   239→                  <SelectItem value="90d">Último Trimestre</SelectItem>
+   240→   240→                  <SelectItem value="365d">Último Ano</SelectItem>
+   241→   241→                </SelectContent>
+   242→   242→              </Select>
+   243→   243→            </div>
+   244→   244→
+   245→   245→            <div className="w-full sm:w-auto">
+   246→   246→              <label className="text-xs font-medium text-gray-500 mb-1 block">Tipo</label>
+   247→   247→              <Select value={tipoItem} onValueChange={setTipoItem}>
+   248→   248→                <SelectTrigger className="w-full sm:w-[120px]" size="sm">
+   249→   249→                  <SelectValue />
+   250→   250→                </SelectTrigger>
+   251→   251→                <SelectContent>
+   252→   252→                  <SelectItem value="all">Todos</SelectItem>
+   253→   253→                  <SelectItem value="EMB">EMB</SelectItem>
+   254→   254→                  <SelectItem value="MPG">MPG</SelectItem>
+   255→   255→                </SelectContent>
+   256→   256→              </Select>
+   257→   257→            </div>
+   258→   258→
+   259→   259→            <div className="w-full sm:w-auto">
+   260→   260→              <label className="text-xs font-medium text-gray-500 mb-1 block">Fornecedor</label>
+   261→   261→              <Select value={fornecedor} onValueChange={setFornecedor}>
+   262→   262→                <SelectTrigger className="w-full sm:w-[180px]" size="sm">
+   263→   263→                  <SelectValue />
+   264→   264→                </SelectTrigger>
+   265→   265→                <SelectContent>
+   266→   266→                  <SelectItem value="all">Todos</SelectItem>
+   267→   267→                  {fornecedores.map((f) => (
+   268→   268→                    <SelectItem key={f} value={f}>{f}</SelectItem>
+   269→   269→                  ))}
+   270→   270→                </SelectContent>
+   271→   271→              </Select>
+   272→   272→            </div>
+   273→   273→
+   274→   274→            <div className="w-full sm:w-auto">
+   275→   275→              <label className="text-xs font-medium text-gray-500 mb-1 block">Status</label>
+   276→   276→              <Select value={status} onValueChange={setStatus}>
+   277→   277→                <SelectTrigger className="w-full sm:w-[130px]" size="sm">
+   278→   278→                  <SelectValue />
+   279→   279→                </SelectTrigger>
+   280→   280→                <SelectContent>
+   281→   281→                  <SelectItem value="all">Todos</SelectItem>
+   282→   282→                  <SelectItem value="Entregue">Entregue</SelectItem>
+   283→   283→                  <SelectItem value="Pendente">Pendente</SelectItem>
+   284→   284→                  <SelectItem value="Sem Data">Sem Data</SelectItem>
+   285→   285→                </SelectContent>
+   286→   286→              </Select>
+   287→   287→            </div>
+   288→   288→
+   289→   289→            <div className="flex-1 min-w-[200px]">
+   290→   290→              <label className="text-xs font-medium text-gray-500 mb-1 block">Buscar</label>
+   291→   291→              <div className="relative">
+   292→   292→                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+   293→   293→                <Input
+   294→   294→                  placeholder="Buscar pedido, fornecedor..."
+   295→   295→                  value={search}
+   296→   296→                  onChange={(e) => setSearch(e.target.value)}
+   297→   297→                  className="h-8 pl-8 text-sm"
+   298→   298→                />
+   299→   299→              </div>
+   300→   300→            </div>
+   301→   301→
+   302→   302→            <Button
+   303→   303→              onClick={fetchOrders}
+   304→   304→              variant="outline"
+   305→   305→              size="sm"
+   306→   306→              className="h-8 gap-1.5"
+   307→   307→            >
+   308→   308→              <RefreshCw className="w-3.5 h-3.5" />
+   309→   309→              Atualizar
+   310→   310→            </Button>
+   311→   311→          </div>
+   312→   312→        </CardContent>
+   313→   313→      </Card>
+   314→   314→
+   315→   315→      {/* Automation Button */}
+   316→   316→      <div className="flex flex-wrap items-center gap-3">
+   317→   317→        <Button
+   318→   318→          onClick={handleAutomation}
+   319→   319→          disabled={automationLoading}
+   320→   320→          className="gap-2 text-white font-semibold shadow-md hover:shadow-lg transition-all"
+   321→   321→          style={{ backgroundColor: '#48bb78' }}
+   322→   322→        >
+   323→   323→          {automationLoading ? (
+   324→   324→            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+   325→   325→          ) : (
+   326→   326→            <Play className="w-4 h-4" />
+   327→   327→          )}
+   328→   328→          Executar Automação
+   329→   329→        </Button>
+   330→   330→        {automationResult && (
+   331→   331→          <motion.span
+   332→   332→            initial={{ opacity: 0, x: -10 }}
+   333→   333→            animate={{ opacity: 1, x: 0 }}
+   334→   334→            className="text-sm text-gray-500"
+   335→   335→          >
+   336→   336→            ✓ {automationResult}
+   337→   337→          </motion.span>
+   338→   338→        )}
+   339→   339→      </div>
+   340→   340→
+   341→   341→      {/* Charts Row 1 */}
+   342→   342→      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+   343→   343→        {/* Pedidos por Semana */}
+   344→   344→        <Card className="lg:col-span-2 shadow-sm border-0">
+   345→   345→          <CardHeader className="pb-2 pt-4 px-4">
+   346→   346→            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+   347→   347→              <BarChart3 className="w-4 h-4" style={{ color: COLORS.violet }} />
+   348→   348→              Pedidos por Semana
+   349→   349→            </CardTitle>
+   350→   350→          </CardHeader>
+   351→   351→          <CardContent className="px-4 pb-4">
+   352→   352→            {loading ? (
+   353→   353→              <Skeleton className="h-[220px] w-full" />
+   354→   354→            ) : evolucao.length === 0 ? (
+   355→   355→              <div className="h-[220px] flex items-center justify-center text-gray-400 text-sm">
+   356→   356→                Nenhum dado disponível
+   357→   357→              </div>
+   358→   358→            ) : (
+   359→   359→              <ResponsiveContainer width="100%" height={220}>
+   360→   360→                <BarChart data={evolucao} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+   361→   361→                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+   362→   362→                  <XAxis
+   363→   363→                    dataKey="semana"
+   364→   364→                    tick={{ fontSize: 11, fill: '#9ca3af' }}
+   365→   365→                    tickFormatter={(v) => {
+   366→   366→                      try {
+   367→   367→                        return new Date(v).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+   368→   368→                      } catch {
+   369→   369→                        return v;
+   370→   370→                      }
+   371→   371→                    }}
+   372→   372→                  />
+   373→   373→                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} />
+   374→   374→                  <Tooltip
+   375→   375→                    contentStyle={{
+   376→   376→                      borderRadius: '8px',
+   377→   377→                      border: '1px solid #e5e7eb',
+   378→   378→                      boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+   379→   379→                      fontSize: '12px',
+   380→   380→                    }}
+   381→   381→                    labelFormatter={(v) => {
+   382→   382→                      try {
+   383→   383→                        return `Semana: ${new Date(v).toLocaleDateString('pt-BR')}`;
+   384→   384→                      } catch {
+   385→   385→                        return v;
+   386→   386→                      }
+   387→   387→                    }}
+   388→   388→                    formatter={(value: number) => [`${value} pedidos`, 'Quantidade']}
+   389→   389→                  />
+   390→   390→                  <Bar dataKey="qtd" fill={COLORS.violet} radius={[4, 4, 0, 0]} />
+   391→   391→                </BarChart>
+   392→   392→              </ResponsiveContainer>
+   393→   393→            )}
+   394→   394→          </CardContent>
+   395→   395→        </Card>
+   396→   396→
+   397→   397→        {/* Distribuição EMB vs MPG */}
+   398→   398→        <Card className="shadow-sm border-0">
+   399→   399→          <CardHeader className="pb-2 pt-4 px-4">
+   400→   400→            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+   401→   401→              <PieChartIcon className="w-4 h-4" style={{ color: COLORS.teal }} />
+   402→   402→              Distribuição
+   403→   403→            </CardTitle>
+   404→   404→          </CardHeader>
+   405→   405→          <CardContent className="px-4 pb-4">
+   406→   406→            {loading ? (
+   407→   407→              <Skeleton className="h-[220px] w-full" />
+   408→   408→            ) : distribuicao.length === 0 ? (
+   409→   409→              <div className="h-[220px] flex items-center justify-center text-gray-400 text-sm">
+   410→   410→                Nenhum dado disponível
+   411→   411→              </div>
+   412→   412→            ) : (
+   413→   413→              <ResponsiveContainer width="100%" height={220}>
+   414→   414→                <PieChart>
+   415→   415→                  <Pie
+   416→   416→                    data={distribuicao}
+   417→   417→                    cx="50%"
+   418→   418→                    cy="50%"
+   419→   419→                    innerRadius={55}
+   420→   420→                    outerRadius={85}
+   421→   421→                    paddingAngle={4}
+   422→   422→                    dataKey="qtd"
+   423→   423→                    nameKey="tipo"
+   424→   424→                  >
+   425→   425→                    <Cell fill={COLORS.violet} />
+   426→   426→                    <Cell fill={COLORS.teal} />
+   427→   427→                  </Pie>
+   428→   428→                  <Tooltip
+   429→   429→                    contentStyle={{
+   430→   430→                      borderRadius: '8px',
+   431→   431→                      border: '1px solid #e5e7eb',
+   432→   432→                      fontSize: '12px',
+   433→   433→                    }}
+   434→   434→                    formatter={(value: number) => [`${value} pedidos`]}
+   435→   435→                  />
+   436→   436→                </PieChart>
+   437→   437→              </ResponsiveContainer>
+   438→   438→            )}
+   439→   439→            {distribuicao.length > 0 && (
+   440→   440→              <div className="flex justify-center gap-4 -mt-2">
+   441→   441→                {distribuicao.map((d) => (
+   442→   442→                  <div key={d.tipo} className="flex items-center gap-1.5 text-xs text-gray-500">
+   443→   443→                    <div
+   444→   444→                      className="w-2.5 h-2.5 rounded-full"
+   445→   445→                      style={{ backgroundColor: d.tipo === 'EMB' ? COLORS.violet : COLORS.teal }}
+   446→   446→                    />
+   447→   447→                    {d.tipo}
+   448→   448→                  </div>
+   449→   449→                ))}
+   450→   450→              </div>
+   451→   451→            )}
+   452→   452→          </CardContent>
+   453→   453→        </Card>
+   454→   454→      </div>
+   455→   455→
+   456→   456→      {/* Charts Row 2 */}
+   457→   457→      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+   458→   458→        {/* Top 10 Fornecedores */}
+   459→   459→        <Card className="shadow-sm border-0">
+   460→   460→          <CardHeader className="pb-2 pt-4 px-4">
+   461→   461→            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+   462→   462→              <FileBarChart className="w-4 h-4" style={{ color: COLORS.purple }} />
+   463→   463→              Top 10 Fornecedores
+   464→   464→            </CardTitle>
+   465→   465→          </CardHeader>
+   466→   466→          <CardContent className="px-4 pb-4">
+   467→   467→            {loading ? (
+   468→   468→              <Skeleton className="h-[300px] w-full" />
+   469→   469→            ) : topFornecedores.length === 0 ? (
+   470→   470→              <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
+   471→   471→                Nenhum dado disponível
+   472→   472→              </div>
+   473→   473→            ) : (
+   474→   474→              <ResponsiveContainer width="100%" height={300}>
+   475→   475→                <BarChart
+   476→   476→                  data={topFornecedores}
+   477→   477→                  layout="vertical"
+   478→   478→                  margin={{ top: 0, right: 30, left: 10, bottom: 0 }}
+   479→   479→                >
+   480→   480→                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+   481→   481→                  <XAxis type="number" tick={{ fontSize: 11, fill: '#9ca3af' }} />
+   482→   482→                  <YAxis
+   483→   483→                    type="category"
+   484→   484→                    dataKey="fornecedor"
+   485→   485→                    tick={{ fontSize: 10, fill: '#6b7280' }}
+   486→   486→                    width={140}
+   487→   487→                    tickFormatter={(v) => (v.length > 20 ? v.substring(0, 20) + '...' : v)}
+   488→   488→                  />
+   489→   489→                  <Tooltip
+   490→   490→                    contentStyle={{
+   491→   491→                      borderRadius: '8px',
+   492→   492→                      border: '1px solid #e5e7eb',
+   493→   493→                      fontSize: '12px',
+   494→   494→                    }}
+   495→   495→                    formatter={(value: number) => [`${value} pedidos`, 'Quantidade']}
+   496→   496→                  />
+   497→   497→                  <Bar
+   498→   498→                    dataKey="qtd"
+   499→   499→                    radius={[0, 4, 4, 0]}
+   500→   500→                    fill={COLORS.purple}
+   501→   501→                  />
+   502→   502→                </BarChart>
+   503→   503→              </ResponsiveContainer>
+   504→   504→            )}
+   505→   505→          </CardContent>
+   506→   506→        </Card>
+   507→   507→
+   508→   508→        {/* Placeholder Card */}
+   509→   509→        <Card className="shadow-sm border-0">
+   510→   510→          <CardHeader className="pb-2 pt-4 px-4">
+   511→   511→            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+   512→   512→              <TrendingUp className="w-4 h-4" style={{ color: COLORS.orange }} />
+   513→   513→              Resumo Rápido
+   514→   514→            </CardTitle>
+   515→   515→          </CardHeader>
+   516→   516→          <CardContent className="px-4 pb-4">
+   517→   517→            <div className="h-[300px] flex flex-col justify-center items-center gap-4 p-4">
+   518→   518→              <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: `${COLORS.orange}15` }}>
+   519→   519→                <TrendingUp className="w-8 h-8" style={{ color: COLORS.orange }} />
+   520→   520→              </div>
+   521→   521→              {loading ? (
+   522→   522→                <div className="space-y-2 w-full">
+   523→   523→                  <Skeleton className="h-4 w-full" />
+   524→   524→                  <Skeleton className="h-4 w-3/4" />
+   525→   525→                  <Skeleton className="h-4 w-1/2" />
+   526→   526→                </div>
+   527→   527→              ) : (
+   528→   528→                <div className="text-center space-y-2">
+   529→   529→                  <p className="text-3xl font-bold text-gray-900">{metrics.total}</p>
+   530→   530→                  <p className="text-sm text-gray-500">pedidos no período selecionado</p>
+   531→   531→                  <div className="flex gap-4 mt-3">
+   532→   532→                    <div className="text-center">
+   533→   533→                      <p className="text-lg font-bold" style={{ color: COLORS.teal }}>{metrics.emb}</p>
+   534→   534→                      <p className="text-[11px] text-gray-400">EMB</p>
+   535→   535→                    </div>
+   536→   536→                    <div className="text-center">
+   537→   537→                      <p className="text-lg font-bold" style={{ color: COLORS.green }}>{metrics.mpg}</p>
+   538→   538→                      <p className="text-[11px] text-gray-400">MPG</p>
+   539→   539→                    </div>
+   540→   540→                    <div className="text-center">
+   541→   541→                      <p className="text-lg font-bold" style={{ color: COLORS.orange }}>{metrics.pendentes}</p>
+   542→   542→                      <p className="text-[11px] text-gray-400">Pendentes</p>
+   543→   543→                    </div>
+   544→   544→                  </div>
+   545→   545→                </div>
+   546→   546→              )}
+   547→   547→            </div>
+   548→   548→          </CardContent>
+   549→   549→        </Card>
+   550→   550→      </div>
+   551→   551→
+   552→   552→      {/* Orders Table */}
+   553→   553→      <Card className="shadow-sm border-0">
+   554→   554→        <CardHeader className="pb-2 pt-4 px-4">
+   555→   555→          <CardTitle className="text-sm font-semibold text-gray-700">
+   556→   556→            Pedidos
+   557→   557→          </CardTitle>
+   558→   558→        </CardHeader>
+   559→   559→        <CardContent className="p-0">
+   560→   560→          <div className="max-h-96 overflow-y-auto custom-scrollbar">
+   561→   561→            <Table>
+   562→   562→              <TableHeader>
+   563→   563→                <TableRow className="bg-gray-50/80 hover:bg-gray-50/80">
+   564→   564→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Pedido</TableHead>
+   565→   565→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Fornecedor</TableHead>
+   566→   566→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Item</TableHead>
+   567→   567→                  <TableHead className="text-xs font-semibold text-gray-500 h-9 hidden md:table-cell">Descrição</TableHead>
+   568→   568→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Dt Entrega</TableHead>
+   569→   569→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Status</TableHead>
+   570→   570→                </TableRow>
+   571→   571→              </TableHeader>
+   572→   572→              <TableBody>
+   573→   573→                {loading ? (
+   574→   574→                  Array.from({ length: 8 }).map((_, i) => (
+   575→   575→                    <TableRow key={i}>
+   576→   576→                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+   577→   577→                      <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+   578→   578→                      <TableCell><Skeleton className="h-4 w-12" /></TableCell>
+   579→   579→                      <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-36" /></TableCell>
+   580→   580→                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+   581→   581→                      <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+   582→   582→                    </TableRow>
+   583→   583→                  ))
+   584→   584→                ) : displayedOrders.length === 0 ? (
+   585→   585→                  <TableRow>
+   586→   586→                    <TableCell colSpan={6} className="text-center py-8 text-gray-400 text-sm">
+   587→   587→                      Nenhum pedido encontrado
+   588→   588→                    </TableCell>
+   589→   589→                  </TableRow>
+   590→   590→                ) : (
+   591→   591→                  displayedOrders.map((order) => (
+   592→   592→                    <TableRow key={order.id} className="hover:bg-gray-50/50">
+   593→   593→                      <TableCell className="text-sm font-medium text-gray-900">{order.pedido}</TableCell>
+   594→   594→                      <TableCell className="text-sm text-gray-600 max-w-[150px] truncate">{order.fornecedor}</TableCell>
+   595→   595→                      <TableCell className={`text-sm ${getItemStyle(order.item)}`}>{order.item}</TableCell>
+   596→   596→                      <TableCell className="text-sm text-gray-500 max-w-[200px] truncate hidden md:table-cell">{order.descricao}</TableCell>
+   597→   597→                      <TableCell className="text-sm text-gray-600">{formatDate(order.dataEntrega)}</TableCell>
+   598→   598→                      <TableCell>{getStatusBadge(order.status)}</TableCell>
+   599→   599→                    </TableRow>
+   600→   600→                  ))
+   601→   601→                )}
+   602→   602→              </TableBody>
+   603→   603→            </Table>
+   604→   604→          </div>
+   605→   605→          <div className="px-4 py-2.5 border-t border-gray-100">
+   606→   606→            <p className="text-xs text-gray-400">
+   607→   607→              Mostrando {displayedOrders.length} de {orders.length} pedidos
+   608→   608→            </p>
+   609→   609→          </div>
+   610→   610→        </CardContent>
+   611→   611→      </Card>
+   612→   612→
+   613→   613→      {/* Execution History */}
+   614→   614→      <Card className="shadow-sm border-0">
+   615→   615→        <CardHeader className="pb-2 pt-4 px-4">
+   616→   616→          <CardTitle className="text-sm font-semibold text-gray-700">
+   617→   617→            Histórico de Execuções
+   618→   618→          </CardTitle>
+   619→   619→        </CardHeader>
+   620→   620→        <CardContent className="p-0">
+   621→   621→          <div className="max-h-64 overflow-y-auto custom-scrollbar">
+   622→   622→            <Table>
+   623→   623→              <TableHeader>
+   624→   624→                <TableRow className="bg-gray-50/80 hover:bg-gray-50/80">
+   625→   625→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Data/Hora</TableHead>
+   626→   626→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Pedidos</TableHead>
+   627→   627→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Ignorados</TableHead>
+   628→   628→                  <TableHead className="text-xs font-semibold text-gray-500 h-9 hidden sm:table-cell">Arquivo</TableHead>
+   629→   629→                  <TableHead className="text-xs font-semibold text-gray-500 h-9">Status</TableHead>
+   630→   630→                </TableRow>
+   631→   631→              </TableHeader>
+   632→   632→              <TableBody>
+   633→   633→                {history.length === 0 ? (
+   634→   634→                  <TableRow>
+   635→   635→                    <TableCell colSpan={5} className="text-center py-6 text-gray-400 text-sm">
+   636→   636→                      Nenhuma execução registrada
+   637→   637→                    </TableCell>
+   638→   638→                  </TableRow>
+   639→   639→                ) : (
+   640→   640→                  history.map((h) => (
+   641→   641→                    <TableRow key={h.id} className="hover:bg-gray-50/50">
+   642→   642→                      <TableCell className="text-sm text-gray-600">
+   643→   643→                        {new Date(h.dataExecucao).toLocaleString('pt-BR')}
+   644→   644→                      </TableCell>
+   645→   645→                      <TableCell className="text-sm font-medium text-gray-900">{h.totalPedidos}</TableCell>
+   646→   646→                      <TableCell className="text-sm text-gray-600">{h.ignorados}</TableCell>
+   647→   647→                      <TableCell className="text-sm text-gray-500 hidden sm:table-cell truncate max-w-[200px]">
+   648→   648→                        {h.arquivoGerado || '—'}
+   649→   649→                      </TableCell>
+   650→   650→                      <TableCell>
+   651→   651→                        <Badge
+   652→   652→                          className={
+   653→   653→                            h.status === 'sucesso'
+   654→   654→                              ? 'bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+   655→   655→                              : 'bg-red-100 text-red-700 border-red-200 hover:bg-red-100'
+   656→   656→                          }
+   657→   657→                        >
+   658→   658→                          {h.status || 'desconhecido'}
+   659→   659→                        </Badge>
+   660→   660→                      </TableCell>
+   661→   661→                    </TableRow>
+   662→   662→                  ))
+   663→   663→                )}
+   664→   664→              </TableBody>
+   665→   665→            </Table>
+   666→   666→          </div>
+   667→   667→        </CardContent>
+   668→   668→      </Card>
+   669→   669→    </div>
+   670→   670→  );
+   671→   671→}
+   672→   672→

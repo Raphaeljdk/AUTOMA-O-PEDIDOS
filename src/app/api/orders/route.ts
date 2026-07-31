@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getAuthUser } from '@/lib/auth'
+import { getUserFromRequest } from '@/lib/auth'
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getAuthUser()
+    const user = getUserFromRequest(req)
     if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
 
     const { searchParams } = new URL(req.url)
@@ -56,14 +56,21 @@ export async function GET(req: NextRequest) {
       const key = weekStart.toISOString().slice(0, 10)
       weekMap.set(key, (weekMap.get(key) || 0) + 1)
     }
-    const evolucao = Array.from(weekMap.entries()).map(([semana, qtd]) => ({ semana, qtd })).sort((a, b) => a.semana.localeCompare(b.semana))
+    const evolucao = Array.from(weekMap.entries())
+      .map(([semana, qtd]) => ({ semana, qtd }))
+      .sort((a, b) => a.semana.localeCompare(b.semana))
 
     const distrib = [
       { tipo: 'EMB', qtd: await db.order.count({ where: { item: 'EMB' } }) },
       { tipo: 'MPG', qtd: await db.order.count({ where: { item: 'MPG' } }) },
     ]
 
-    const fornRaw = await db.order.groupBy({ by: ['fornecedor'], _count: { fornecedor: true }, orderBy: { _count: { fornecedor: 'desc' } }, take: 10 })
+    const fornRaw = await db.order.groupBy({
+      by: ['fornecedor'],
+      _count: { fornecedor: true },
+      orderBy: { _count: { fornecedor: 'desc' } },
+      take: 10
+    })
     const topForn = fornRaw.map(f => ({ fornecedor: f.fornecedor, qtd: f._count.fornecedor }))
 
     return NextResponse.json({

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { compare } from 'bcryptjs'
-import { cookies } from 'next/headers'
+import { NextRequest, NextResponse } from 'next/server'
 
 export interface AuthUser {
   id: string
@@ -19,22 +19,21 @@ export async function authenticateUser(username: string, password: string): Prom
   return { id: user.id, username: user.username, nome: user.nome, role: user.role, email: user.email }
 }
 
-export async function setAuthCookie(user: AuthUser) {
+export function createAuthResponse(user: AuthUser, response: NextResponse) {
   const payload = JSON.stringify(user)
   const encoded = Buffer.from(payload).toString('base64')
-  const cookieStore = await cookies()
-  cookieStore.set('auth_session', encoded, {
+  response.cookies.set('auth_session', encoded, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     maxAge: 60 * 480,
     path: '/'
   })
+  return response
 }
 
-export async function getAuthUser(): Promise<AuthUser | null> {
-  const cookieStore = await cookies()
-  const session = cookieStore.get('auth_session')?.value
+export function getUserFromRequest(req: NextRequest): AuthUser | null {
+  const session = req.cookies.get('auth_session')?.value
   if (!session) return null
   try {
     return JSON.parse(Buffer.from(session, 'base64').toString()) as AuthUser
@@ -43,7 +42,8 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   }
 }
 
-export async function clearAuthCookie() {
-  const cookieStore = await cookies()
-  cookieStore.delete('auth_session')
+export function createLogoutResponse(): NextResponse {
+  const response = NextResponse.json({ success: true })
+  response.cookies.delete('auth_session')
+  return response
 }
