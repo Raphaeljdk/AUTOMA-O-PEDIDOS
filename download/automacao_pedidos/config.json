@@ -1,5 +1,5 @@
 {
-    "CAMINHO_BASE": "/home/z/my-project/download/automacao_pedidos/dados",
+    "CAMINHO_BASE": "./dados",
     "NOME_ARQUIVO": "PEDIDOS DE COMPRAS GERAL",
     "EXTENSOES": [".xlsx", ".xls"],
     "PASTA_SAIDA": "arquivos excel filtrado",
