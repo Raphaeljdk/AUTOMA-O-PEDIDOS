@@ -202,6 +202,12 @@ server.register_blueprint(auth_bp)
 # NAVBAR
 # ============================================================
 def _create_navbar():
+    # Usa session em vez de current_user para compatibilidade Windows
+    user_name = session.get('user_name', 'Usuário')
+    user_role = session.get('user_role', 'user')
+    role_labels = {'admin': 'Administrador', 'gerente': 'Gerente', 'user': 'Usuário'}
+    role_display = role_labels.get(user_role, user_role.capitalize())
+
     return dbc.Navbar(
         dbc.Container([
             dbc.Row([
@@ -215,7 +221,7 @@ def _create_navbar():
                     dbc.Nav([
                         dbc.NavItem(dbc.NavLink(
                             [html.I(className='bi bi-grid-1x2 me-1'), 'Dashboard'],
-                            href='/', active=True, id='nav-dashboard'
+                            href='/', id='nav-dashboard'
                         )),
                         dbc.NavItem(dbc.NavLink(
                             [html.I(className='bi bi-terminal me-1'), 'Logs'],
@@ -229,14 +235,14 @@ def _create_navbar():
                 ], width='auto'),
                 dbc.Col([
                     dbc.DropdownMenu(
-                        [html.Span(current_user.nome, style={'fontWeight': 500}),
-                         html.Small(f' ({current_user.role})', className='text-light ms-1')],
+                        [html.Span(user_name, style={'fontWeight': 500}),
+                         html.Small(f' ({role_display})', className='text-light ms-1')],
                         label=True,
                         color='link',
                         menu_variant='dark',
                         children=[
                             dbc.DropdownMenuItem('Meu Perfil', header=True),
-                            dbc.DropdownMenuItem(f'Nível: {current_user.role}', disabled=True),
+                            dbc.DropdownMenuItem(f'Nível: {role_display}', disabled=True),
                             dbc.DropdownMenuItem(divider=True),
                             dbc.DropdownMenuItem('Sair', href='/auth/logout'),
                         ],
@@ -292,26 +298,27 @@ app.layout = html.Div([
     [Input('url', 'pathname')]
 )
 def display_page(pathname):
-    if not current_user.is_authenticated:
+    # Verifica autenticação via session (mais confiável em callbacks Dash)
+    if not session.get('user_name'):
         return html.Div()
 
-    page = html.Div([
-        _create_navbar(),
-        dbc.Container([html.Div(id='page-content')], fluid=True, className='px-4 py-3'),
-        html.Footer(
-            'Polyexcel Comércio de Plásticos Ltda | Sistema de Automação de Pedidos',
-            className='text-center text-muted py-3',
-            style={'fontSize': '12px'}
-        )
-    ])
-
-    content = None
+    # Monta conteúdo da página
     if pathname == '/logs':
         content = create_log_layout()
     elif pathname == '/reports':
         content = _reports_page()
     else:
         content = create_dashboard_layout()
+
+    page = html.Div([
+        _create_navbar(),
+        dbc.Container([content], fluid=True, className='px-4 py-3'),
+        html.Footer(
+            'Polyexcel Comércio de Plásticos Ltda | Sistema de Automação de Pedidos',
+            className='text-center text-muted py-3',
+            style={'fontSize': '12px'}
+        )
+    ])
 
     return page
 
