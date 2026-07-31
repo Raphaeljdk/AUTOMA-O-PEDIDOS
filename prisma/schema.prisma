@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  role      String   @default("user")
+  nome      String
+  email     String
+  ativo     Boolean  @default(true)
+  ultimoAcesso DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  pedido      String
+  fornecedor  String
+  item        String
+  descricao   String
+  dataEntrega DateTime?
+  quantidade  Float?
+  unidade     String?
+  valorUnit   Float?
+  moeda       String?
+  status      String   @default("Pendente")
+  createdAt   DateTime @default(now())
+}
+
+model ExecutionHistory {
+  id            String   @id @default(cuid())
+  dataExecucao  DateTime @default(now())
+  totalPedidos  Int
+  ignorados     Int
+  arquivoGerado String?
+  status        String
+  createdAt     DateTime @default(now())
+}
+
+model AppLog {
+  id        String   @id @default(cuid())
+  timestamp DateTime @default(now())
+  level     String
+  message   String
+  createdAt DateTime @default(now())
+}
