@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import {
   ShoppingCart, PackageCheck, Truck, Clock, Play, RefreshCw, Search,
   TrendingUp, PieChart as PieChartIcon, BarChart3, FileBarChart, Upload,
+  Wifi, WifiOff, RefreshCcw, Activity,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,16 @@ interface Metrics {
   pendentes: number;
 }
 
+interface SyncStatus {
+  agente: { ativo: boolean; ultimoReporte: string | null };
+  ultimoSync: { data: string; mensagem: string } | null;
+  ultimoErro: { data: string; mensagem: string } | null;
+  totalSyncs: number;
+  totalPedidos: number;
+  dataUltimaAtualizacao: string | null;
+  historico: { data: string; mensagem: string; level: string }[];
+}
+
 interface HistoryItem {
   id: string;
   dataExecucao: string;
@@ -55,6 +66,16 @@ interface HistoryItem {
 
 interface DashboardProps {
   onAutomationRun?: () => void;
+}
+
+interface SyncInfo {
+  agente: { ativo: boolean; ultimoReporte: string | null };
+  ultimoSync: { data: string; mensagem: string } | null;
+  ultimoErro: { data: string; mensagem: string } | null;
+  totalSyncs: number;
+  totalPedidos: number;
+  dataUltimaAtualizacao: string | null;
+  historico: { data: string; mensagem: string; level: string }[];
 }
 
 const COLORS = {
@@ -84,6 +105,7 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
   const [automationLoading, setAutomationLoading] = useState(false);
   const [automationResult, setAutomationResult] = useState<string>('');
   const [importing, setImporting] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,6 +124,7 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
       if (data.success) {
         toast.success(`${data.message} ${data.importados} pedidos | ${data.emb} EMB | ${data.mpg} MPG | ${data.fornecedores} fornecedores`);
         fetchOrders();
+        fetchSync();
       } else {
         toast.error(data.error || 'Erro na importação');
       }
@@ -155,9 +178,20 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
     }
   }, []);
 
+  const fetchSync = useCallback(async () => {
+    try {
+      const res = await fetch('/api/sync');
+      const data = await res.json();
+      setSyncStatus(data);
+    } catch { /* silent */ }
+  }, []);
+
   useEffect(() => {
     fetchOrders();
-  }, [fetchOrders]);
+    fetchSync();
+    const syncInterval = setInterval(fetchSync, 30000);
+    return () => clearInterval(syncInterval);
+  }, [fetchOrders, fetchSync]);
 
   useEffect(() => {
     fetchHistory();
@@ -215,6 +249,63 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
 
   return (
     <div className="space-y-6">
+      {/* Sync Status Banner */}
+      <Card className="shadow-sm border-0 overflow-hidden">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${syncStatus?.agente?.ativo ? 'bg-green-50' : 'bg-gray-100'}`}>
+                  {syncStatus?.agente?.ativo ? (
+                    <Wifi className="w-5 h-5 text-green-600" />
+                  ) : (
+                    <WifiOff className="w-5 h-5 text-gray-400" />
+                  )}
+                </div>
+                {syncStatus?.agente?.ativo && (
+                  <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-semibold text-gray-900">Sincronizacao Automatica</p>
+                  <Badge className={syncStatus?.agente?.ativo ? 'bg-green-100 text-green-700 border-green-200 hover:bg-green-100 text-[10px]' : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-100 text-[10px]'}>
+                    {syncStatus?.agente?.ativo ? 'Conectado' : 'Desconectado'}
+                  </Badge>
+                </div>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {syncStatus?.ultimoSync
+                    ? `Ultimo sync: ${new Date(syncStatus.ultimoSync.data).toLocaleString('pt-BR')}  |  ${syncStatus.totalPedidos} pedidos no banco`
+                    : 'Nenhuma sincronizacao ainda. Importe uma planilha ou ative o agente local.'}
+                </p>
+              </div>
+            </div>
+            <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs shrink-0" onClick={() => { fetchSync(); fetchOrders(); }}>
+              <RefreshCcw className="w-3.5 h-3.5" />
+              Atualizar
+            </Button>
+          </div>
+          {syncStatus?.ultimoErro && syncStatus?.agente?.ativo && (
+            <div className="mt-2.5 px-3 py-2 bg-red-50 rounded-lg border border-red-100">
+              <p className="text-xs text-red-600 flex items-center gap-1.5">
+                <Activity className="w-3 h-3 shrink-0" />
+                {new Date(syncStatus.ultimoErro.data).toLocaleString('pt-BR')}: {syncStatus.ultimoErro.mensagem.replace('SYNC: ', '')}
+              </p>
+            </div>
+          )}
+          {syncStatus?.historico && syncStatus.historico.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {syncStatus.historico.slice(0, 5).map((h: any, i: number) => (
+                <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full ${h.level === 'ERROR' ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'}`}>
+                  {new Date(h.data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} — {h.mensagem.length > 55 ? h.mensagem.substring(0, 55) + '...' : h.mensagem}
+                </span>
+              ))}
+            </div>
+          )}
+        </CardContent>
+        <div className={`h-0.5 ${syncStatus?.agente?.ativo ? 'bg-green-500' : 'bg-gray-200'}`} />
+      </Card>
+
       {/* Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {metricCards.map((mc, i) => (
