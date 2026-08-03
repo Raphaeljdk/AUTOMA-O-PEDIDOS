@@ -1,0 +1,54 @@
+============================================
+SYNC POLYEXCEL - INSTRUCOES
+============================================
+
+O QUE FAZ:
+  Monitora a pasta de rede da empresa e envia
+  a planilha de pedidos automaticamente para
+  o sistema online, sempre que o SAP salva.
+
+COMO USAR (primeira vez):
+  1. Copie estes 3 arquivos para uma pasta no
+     seu computador (ex: C:\Polyexcel\)
+     - SyncPolyexcel.ps1
+     - INICIAR_SYNC.bat
+     - COMO_USAR.txt (este arquivo)
+
+  2. Clique com o DIREITO no "INICIAR_SYNC.bat"
+     e selecione "Executar como Administrador"
+
+  3. Se pedir permissao do PowerShell, clique em SIM
+
+  4. Pronto! A janela vai ficar aberta mostrando
+     os logs. Pode minimizar.
+
+COMO COLOCAR NA INICIALIZACAO DO WINDOWS:
+  1. Pressione Win+R
+  2. Digite: shell:startup
+  3. Arraste o "INICIAR_SYNC.bat" para a pasta
+     que abrir
+  4. Pronto! Vai iniciar automaticamente
+     quando o PC ligar
+
+COMO FUNCIONA:
+  - Vigia a pasta: \\192.168.202.21\CaminhosSAP\SBO_SHARE\Integracao Arquivos\Suprimentos
+  - Procura o arquivo: PEDIDOS DE COMPRAS  GERAL.xlsx
+  - Quando o SAP salva a planilha, espera 10 segundos
+    (para o arquivo fechar) e envia pro sistema
+  - Mostra notificacao no Windows quando sincroniza
+  - Re-login automatico a cada 4 horas
+
+TROUBLESHOOTING:
+  - "Pasta nao encontrada": Verifique se voce esta
+    conectado na rede da empresa (VPN se trabalhar remoto)
+  - "Arquivo ainda esta aberto": Normal, o script
+    tenta ate 5 vezes com espera de 3 segundos
+  - "ERRO ao fazer login": Verifique sua conexao
+    com a internet
+
+SENHA DO SISTEMA:
+  Usuario: admin
+  Senha: Admin@123
+  (Configurado no script - pode alterar se necessario)
+
+============================================
