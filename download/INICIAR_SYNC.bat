@@ -15,7 +15,6 @@ PowerShell -ExecutionPolicy Bypass -File "%~dp0SyncPolyexcel.ps1"
 if %ERRORLEVEL% NEQ 0 (
     echo.
     echo   ERRO ao executar o script.
-    echo   Talvez voce precise executar como Administrador.
     echo.
     pause
 )

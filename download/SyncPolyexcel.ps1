@@ -2,12 +2,7 @@
 # SyncPolyexcel - Agente de Sincronizacao
 # Polyexcel Comercio de Plasticos
 # ============================================
-# Monitora a pasta de rede e envia a planilha
-# de pedidos automaticamente para o sistema.
-# O painel do Dashboard mostra o status em tempo real.
-# ============================================
 
-# Configuracoes
 $PASTA_MONITORAR = "\\192.168.202.21\CaminhosSAP\SBO_SHARE\Integracao Arquivos\Suprimentos"
 $NOME_ARQUIVO    = "PEDIDOS DE COMPRAS  GERAL"
 $URL_SISTEMA     = "https://polyexcel-pedidos.vercel.app"
@@ -15,35 +10,23 @@ $LOGIN_USER      = "admin"
 $LOGIN_PASS      = "Admin@123"
 $SYNC_KEY        = "polyexcel-sync-2024"
 $DEBOUNCE_SEC    = 10
-$HEARTBEAT_MIN   = 2  # Reporta status a cada X minutos
 
 function Escrever-Log {
     param([string]$Mensagem)
-    $timestamp = Get-Date -Format "dd/MM/yyyy HH:mm:ss"
-    $linha = "[$timestamp] $Mensagem"
+    $ts = Get-Date -Format "dd/MM/yyyy HH:mm:ss"
+    $linha = "[$ts] $Mensagem"
     $cor = if ($Mensagem -match "ERRO|FALHA") { "Red" } elseif ($Mensagem -match "SUCESSO|enviado|sincroniz") { "Green" } else { "Cyan" }
     Write-Host $linha -ForegroundColor $cor
     $linha | Out-File -FilePath "$PSScriptRoot\sync_log.txt" -Append -Encoding UTF8
 }
 
 function Reportar-Status {
-    param([string]$Status, [string]$Mensagem, [int]$Importados = -1, [int]$Atualizados = -1, [int]$Ignorados = -1, [int]$Emb = -1, [int]$Mpg = -1, [int]$Fornecedores = -1, [string]$Arquivo = "")
+    param([string]$Status, [string]$Mensagem)
     try {
-        $body = @{
-            status = $Status
-            mensagem = $Mensagem
-        }
-        if ($Importados -ge 0) { $body.importados = $Importados }
-        if ($Atualizados -ge 0) { $body.atualizados = $Atualizados }
-        if ($Ignorados -ge 0) { $body.ignorados = $Ignorados }
-        if ($Emb -ge 0) { $body.emb = $Emb }
-        if ($Mpg -ge 0) { $body.mpg = $Mpg }
-        if ($Fornecedores -ge 0) { $body.fornecedores = $Fornecedores }
-        if ($Arquivo) { $body.arquivo = $Arquivo }
-        
-        $jsonBody = $body | ConvertTo-Json -Compress
-        Invoke-RestMethod -Uri "$URL_SISTEMA/api/sync" -Method POST -Body $jsonBody -ContentType "application/json" -Headers @{ "x-sync-key" = $SYNC_KEY } -ErrorAction SilentlyContinue | Out-Null
-    } catch { /* falha silenciosa */ }
+        $body = @{ status = $Status; mensagem = $Mensagem } | ConvertTo-Json -Compress
+        $headers = @{ "x-sync-key" = $SYNC_KEY }
+        Invoke-RestMethod -Uri "$URL_SISTEMA/api/sync" -Method POST -Body $body -ContentType "application/json" -Headers $headers -ErrorAction SilentlyContinue | Out-Null
+    } catch { }
 }
 
 function Fazer-Login {
@@ -56,8 +39,8 @@ function Fazer-Login {
         Reportar-Status -Status "ok" -Mensagem "Agente conectado e monitorando"
         return $true
     } catch {
-        Escrever-Log "ERRO ao fazer login: $($_.Exception.Message)"
-        Reportar-Status -Status "erro" -Mensagem "Falha no login: $($_.Exception.Message)"
+        Escrever-Log "ERRO login: $($_.Exception.Message)"
+        Reportar-Status -Status "erro" -Mensagem "Falha no login"
         return $false
     }
 }
@@ -67,7 +50,7 @@ function Enviar-Planilha {
     try {
         $nomeArquivo = Split-Path $CaminhoArquivo -Leaf
         Escrever-Log "Enviando: $nomeArquivo"
-        
+
         # Aguardar arquivo ser liberado
         for ($i = 0; $i -lt 5; $i++) {
             try {
@@ -78,45 +61,56 @@ function Enviar-Planilha {
             } catch {
                 if ($i -ge 4) {
                     Escrever-Log "ERRO: Arquivo aberto no Excel/SAP"
-                    Reportar-Status -Status "erro" -Mensagem "Arquivo aberto no Excel/SAP: $nomeArquivo" -Arquivo $nomeArquivo
+                    Reportar-Status -Status "erro" -Mensagem "Arquivo aberto: $nomeArquivo"
                     return $false
                 }
                 Start-Sleep -Seconds 3
             }
         }
 
+        # Montar multipart
         $boundary = [System.Guid]::NewGuid().ToString()
         $fileBytes = [System.IO.File]::ReadAllBytes($CaminhoArquivo)
-        $fileEnc = [System.Text.Encoding]::GetEncoding('iso-8859-1').GetString($fileBytes)
-        
-        $bodyLines = ("--$boundary", "Content-Disposition: form-data; name=\"file\"; filename=\"$nomeArquivo\"", "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "", $fileEnc, "--$boundary--") -join "`r`n"
-        $bodyBytes = [System.Text.Encoding]::GetEncoding('iso-8859-1').GetBytes($bodyLines)
+        $encoding = [System.Text.Encoding]::GetEncoding('iso-8859-1')
+        $fileEnc = $encoding.GetString($fileBytes)
 
-        $response = Invoke-RestMethod -Uri "$URL_SISTEMA/api/import" -Method POST -Body $bodyBytes -ContentType "multipart/form-data; boundary=$boundary" -WebSession $global:SessaoWeb -ErrorAction Stop
+        $header1 = '--' + $boundary
+        $header2 = 'Content-Disposition: form-data; name="file"; filename="' + $nomeArquivo + '"'
+        $header3 = 'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        $footer = '--' + $boundary + '--'
+
+        $parts = @($header1, $header2, $header3, '', $fileEnc, $footer)
+        $bodyStr = $parts -join "`r`n"
+        $bodyBytes = $encoding.GetBytes($bodyStr)
+
+        $contentType = 'multipart/form-data; boundary=' + $boundary
+
+        $response = Invoke-RestMethod -Uri "$URL_SISTEMA/api/import" -Method POST -Body $bodyBytes -ContentType $contentType -WebSession $global:SessaoWeb -ErrorAction Stop
 
         if ($response.success) {
             Escrever-Log "SUCESSO: $($response.importados) novos | $($response.atualizados) atualizados | $($response.emb) EMB | $($response.mpg) MPG"
-            Reportar-Status -Status "ok" -Mensagem "SUCESSO: $($response.importados) novos, $($response.atualizados) atualizados" -Importados $response.importados -Atualizados $response.atualizados -Ignorados $response.ignorados -Emb $response.emb -Mpg $response.mpg -Fornecedores $response.fornecedores -Arquivo $nomeArquivo
-            
+            Reportar-Status -Status "ok" -Mensagem "SUCESSO: $($response.importados) novos, $($response.atualizados) atualizados"
+
             # Notificacao Windows
             try {
-                [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null 2>&1
-                $template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
-                $textNodes = $template.GetElementsByTagName("text")
-                $textNodes.Item(0).AppendChild($template.CreateTextNode("Polyexcel - Sincronizado!")) > $null
-                $textNodes.Item(1).AppendChild($template.CreateTextNode("$($response.importados) novos, $($response.atualizados) atualizados")) > $null
-                $toast = [Windows.UI.Notifications.ToastNotification]::new($template)
-                [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("Polyexcel").Show($toast)
+                Add-Type -AssemblyName System.Windows.Forms
+                $balloon = New-Object System.Windows.Forms.NotifyIcon
+                $balloon.BalloonTipText = "$($response.importados) novos, $($response.atualizados) atualizados"
+                $balloon.BalloonTipTitle = "Polyexcel - Sincronizado!"
+                $balloon.Visible = $true
+                $balloon.ShowBalloonTip(5000)
+                Start-Sleep -Seconds 1
+                $balloon.Dispose()
             } catch { }
             return $true
         } else {
             Escrever-Log "ERRO: $($response.error)"
-            Reportar-Status -Status "erro" -Mensagem "ERRO na importacao: $($response.error)" -Arquivo $nomeArquivo
+            Reportar-Status -Status "erro" -Mensagem "ERRO: $($response.error)"
             return $false
         }
     } catch {
         Escrever-Log "ERRO ao enviar: $($_.Exception.Message)"
-        Reportar-Status -Status "erro" -Mensagem "ERRO de conexao: $($_.Exception.Message)"
+        Reportar-Status -Status "erro" -Mensagem "ERRO conexao: $($_.Exception.Message)"
         return $false
     }
 }
@@ -161,9 +155,8 @@ if (-not $loginOk) {
     exit 1
 }
 
-# Heartbeat timer
-$heartbeatTimer = [System.Diagnostics.Stopwatch]::StartNew()
 $loginTimer = [System.Diagnostics.Stopwatch]::StartNew()
+$heartbeatTimer = [System.Diagnostics.Stopwatch]::StartNew()
 
 # FileSystemWatcher
 $watcher = New-Object System.IO.FileSystemWatcher
@@ -172,7 +165,6 @@ $watcher.Filter = "*.xlsx"
 $watcher.NotifyFilter = [System.IO.NotifyFilters]::LastWrite -bor [System.IO.NotifyFilters]::FileName -bor [System.IO.NotifyFilters]::Size
 $watcher.EnableRaisingEvents = $true
 
-$script:UltimaMudanca = [datetime]::MinValue
 $script:TimerDebounce = $null
 
 $acao = {
@@ -180,16 +172,15 @@ $acao = {
     $nomeArquivo = $e.Name
     $caminhoCompleto = $e.FullPath
     if ($nomeArquivo -notlike "*$NOME_ARQUIVO*") { return }
-    $script:UltimaMudanca = Get-Date
-    
+
     if ($script:TimerDebounce -ne $null) {
         $script:TimerDebounce.Stop()
         $script:TimerDebounce.Dispose()
     }
-    
+
     $script:TimerDebounce = New-Object System.Timers.Timer
     $script:TimerDebounce.Interval = $DEBOUNCE_SEC * 1000
-    
+
     $script:TimerDebounce.add_Elapsed({
         param($ts, $ta)
         if ($loginTimer.Elapsed.TotalMinutes -gt 240) {
@@ -202,7 +193,7 @@ $acao = {
         $ts.Stop()
         $ts.Dispose()
     })
-    
+
     $script:TimerDebounce.Start()
     Escrever-Log "Mudanca detectada: $nomeArquivo (aguardando ${DEBOUNCE_SEC}s...)"
 }
@@ -229,14 +220,10 @@ if ($arquivoAtual) {
 try {
     while ($true) {
         Start-Sleep -Seconds 10
-        
-        # Heartbeat
-        if ($heartbeatTimer.Elapsed.TotalMinutes -ge $HEARTBEAT_MIN) {
+        if ($heartbeatTimer.Elapsed.TotalMinutes -ge 2) {
             Reportar-Status -Status "ok" -Mensagem "Agente ativo - monitorando pasta"
             $heartbeatTimer.Restart()
         }
-        
-        # Re-login
         if ($loginTimer.Elapsed.TotalMinutes -gt 240) {
             Escrever-Log "Re-login automatico..."
             Fazer-Login | Out-Null
@@ -245,7 +232,7 @@ try {
     }
 } catch [System.Management.Automation.PipelineStoppedException] {
     Escrever-Log "Script encerrado."
-    Reportar-Status -Status "erro" -Mensagem "Agente desconectado pelo usuario"
+    Reportar-Status -Status "erro" -Mensagem "Agente desconectado"
 } catch {
     Escrever-Log "ERRO: $($_.Exception.Message)"
 }
