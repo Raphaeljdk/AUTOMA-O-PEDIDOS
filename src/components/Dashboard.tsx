@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import {
   ShoppingCart, PackageCheck, Truck, Clock, Play, RefreshCw, Search,
   TrendingUp, PieChart as PieChartIcon, BarChart3, FileBarChart, Upload,
-  Wifi, WifiOff, RefreshCcw, Activity,
+  Wifi, WifiOff, RefreshCcw,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -106,6 +106,10 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
   const [automationResult, setAutomationResult] = useState<string>('');
   const [importing, setImporting] = useState(false);
   const [syncStatus, setSyncStatus] = useState<any>(null);
+  const [syncLocalInfo, setSyncLocalInfo] = useState<any>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncAutoInterval, setSyncAutoInterval] = useState<number>(5);
+  const syncTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -186,12 +190,52 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
     } catch { /* silent */ }
   }, []);
 
+  const fetchSyncLocal = useCallback(async () => {
+    try {
+      const res = await fetch('/api/sync/local');
+      const data = await res.json();
+      setSyncLocalInfo(data);
+    } catch { /* silent */ }
+  }, []);
+
+  const handleSyncNow = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch('/api/sync/local', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        toast.success(`Sync: ${data.importados} novos | ${data.atualizados} atualizados | ${data.emb} EMB | ${data.mpg} MPG`);
+        fetchOrders();
+        fetchSync();
+        fetchSyncLocal();
+      } else if (data.cloud) {
+        toast.error('Sync local so funciona rodando o app no seu PC, nao no Vercel.');
+      } else {
+        toast.error(data.error || 'Erro no sync');
+      }
+    } catch {
+      toast.error('Erro ao sincronizar');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  // Auto-sync timer
+  useEffect(() => {
+    if (syncTimerRef.current) clearInterval(syncTimerRef.current);
+    if (syncAutoInterval > 0) {
+      syncTimerRef.current = setInterval(handleSyncNow, syncAutoInterval * 60 * 1000);
+    }
+    return () => { if (syncTimerRef.current) clearInterval(syncTimerRef.current); };
+  }, [syncAutoInterval]);
+
   useEffect(() => {
     fetchOrders();
     fetchSync();
+    fetchSyncLocal();
     const syncInterval = setInterval(fetchSync, 30000);
     return () => clearInterval(syncInterval);
-  }, [fetchOrders, fetchSync]);
+  }, [fetchOrders, fetchSync, fetchSyncLocal]);
 
   useEffect(() => {
     fetchHistory();
@@ -249,50 +293,89 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
 
   return (
     <div className="space-y-6">
-      {/* Sync Status Banner */}
+      {/* Sync Banner - Integração com planilha da rede */}
       <Card className="shadow-sm border-0 overflow-hidden">
         <CardContent className="p-4">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${syncStatus?.agente?.ativo ? 'bg-green-50' : 'bg-gray-100'}`}>
-                  {syncStatus?.agente?.ativo ? (
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${syncLocalInfo?.isLocal && syncLocalInfo?.folderExists ? 'bg-green-50' : 'bg-gray-100'}`}>
+                  {syncLocalInfo?.isLocal && syncLocalInfo?.folderExists ? (
                     <Wifi className="w-5 h-5 text-green-600" />
                   ) : (
                     <WifiOff className="w-5 h-5 text-gray-400" />
                   )}
                 </div>
-                {syncStatus?.agente?.ativo && (
+                {(syncLocalInfo?.isLocal && syncLocalInfo?.folderExists) && (
                   <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-semibold text-gray-900">Sincronizacao Automatica</p>
-                  <Badge className={syncStatus?.agente?.ativo ? 'bg-green-100 text-green-700 border-green-200 hover:bg-green-100 text-[10px]' : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-100 text-[10px]'}>
-                    {syncStatus?.agente?.ativo ? 'Conectado' : 'Desconectado'}
+                  <p className="text-sm font-semibold text-gray-900">Sincronizacao da Planilha</p>
+                  <Badge className={syncLocalInfo?.isLocal && syncLocalInfo?.folderExists ? 'bg-green-100 text-green-700 border-green-200 hover:bg-green-100 text-[10px]' : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-100 text-[10px]'}>
+                    {syncLocalInfo?.isLocal && syncLocalInfo?.folderExists ? 'Pasta Conectada' : syncLocalInfo?.isLocal ? 'Pasta Nao Encontrada' : 'Vercel (nuvem)'}
                   </Badge>
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {syncStatus?.ultimoSync
-                    ? `Ultimo sync: ${new Date(syncStatus.ultimoSync.data).toLocaleString('pt-BR')}  |  ${syncStatus.totalPedidos} pedidos no banco`
-                    : 'Nenhuma sincronizacao ainda. Importe uma planilha ou ative o agente local.'}
+                  {syncLocalInfo?.isLocal && syncLocalInfo?.folderExists
+                    ? `Arquivo: ${syncLocalInfo?.filePath?.split('\\').pop()} | ${syncLocalInfo?.totalPedidos} pedidos no banco`
+                    : syncLocalInfo?.isLocal
+                    ? `Pasta nao acessivel: ${syncLocalInfo?.networkPath}`
+                    : 'No Vercel o sync nao acessa pasta local. Para sync automatico, rode o app no seu PC.'
+                  }
                 </p>
+                {syncLocalInfo?.lastSync && (
+                  <p className="text-[11px] text-green-600 mt-0.5">
+                    Ultimo sync: {new Date(syncLocalInfo.lastSync.data).toLocaleString('pt-BR')}
+                  </p>
+                )}
+                {syncLocalInfo?.lastError && (
+                  <p className="text-[11px] text-red-500 mt-0.5">
+                    Ultimo erro: {new Date(syncLocalInfo.lastError.data).toLocaleString('pt-BR')} - {syncLocalInfo.lastError.mensagem.replace('SYNC: ERRO - ', '')}
+                  </p>
+                )}
               </div>
             </div>
-            <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs shrink-0" onClick={() => { fetchSync(); fetchOrders(); }}>
-              <RefreshCcw className="w-3.5 h-3.5" />
-              Atualizar
-            </Button>
-          </div>
-          {syncStatus?.ultimoErro && syncStatus?.agente?.ativo && (
-            <div className="mt-2.5 px-3 py-2 bg-red-50 rounded-lg border border-red-100">
-              <p className="text-xs text-red-600 flex items-center gap-1.5">
-                <Activity className="w-3 h-3 shrink-0" />
-                {new Date(syncStatus.ultimoErro.data).toLocaleString('pt-BR')}: {syncStatus.ultimoErro.mensagem.replace('SYNC: ', '')}
-              </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5">
+                <label className="text-[11px] text-gray-500">Auto:</label>
+                <select
+                  className="h-7 text-xs border border-gray-200 rounded px-2 bg-white"
+                  value={syncAutoInterval}
+                  onChange={(e) => setSyncAutoInterval(Number(e.target.value))}
+                >
+                  <option value={0}>Desligado</option>
+                  <option value={1}>1 min</option>
+                  <option value={2}>2 min</option>
+                  <option value={5}>5 min</option>
+                  <option value={10}>10 min</option>
+                  <option value={30}>30 min</option>
+                </select>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs"
+                onClick={() => { fetchSyncLocal(); fetchSync(); fetchOrders(); }}
+              >
+                <RefreshCcw className="w-3.5 h-3.5" />
+              </Button>
+              <Button
+                onClick={handleSyncNow}
+                disabled={syncing}
+                className="h-8 gap-1.5 text-xs text-white font-semibold"
+                style={{ background: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)' }}
+              >
+                {syncing ? (
+                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <RefreshCw className="w-3.5 h-3.5" />
+                )}
+                {syncing ? 'Sincronizando...' : 'Sync Agora'}
+              </Button>
             </div>
-          )}
+          </div>
           {syncStatus?.historico && syncStatus.historico.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {syncStatus.historico.slice(0, 5).map((h: any, i: number) => (
@@ -303,7 +386,7 @@ export default function Dashboard({ onAutomationRun }: DashboardProps) {
             </div>
           )}
         </CardContent>
-        <div className={`h-0.5 ${syncStatus?.agente?.ativo ? 'bg-green-500' : 'bg-gray-200'}`} />
+        <div className={`h-0.5 ${syncLocalInfo?.isLocal && syncLocalInfo?.folderExists ? 'bg-green-500' : 'bg-gray-200'}`} />
       </Card>
 
       {/* Metric Cards */}
